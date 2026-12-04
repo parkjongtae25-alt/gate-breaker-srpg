@@ -582,6 +582,12 @@ ul{margin:0;padding:0;list-style:none}
 .heal-cross::before,.heal-cross::after{content:"";position:absolute;background:rgba(90,255,200,.55);border-radius:2px}
 .heal-cross::before{left:38%;top:0;width:24%;height:100%}
 .heal-cross::after{top:38%;left:0;height:24%;width:100%}
+.tile.trap{background:linear-gradient(160deg,#2b0f1a,#12060d 70%)}
+.tile.trap::after{background:radial-gradient(circle at 50% 50%,rgba(255,70,100,.28),transparent 66%);animation:pulseGlow 3s ease-in-out infinite}
+.trap-rune{position:absolute;left:50%;top:50%;translate:-50% -50%;width:44%;height:44%;opacity:.85}
+.trap-rune::before,.trap-rune::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:2px;background:linear-gradient(90deg,transparent,#ff5a72,transparent);box-shadow:0 0 10px rgba(255,80,110,.8)}
+.trap-rune::before{transform:translate(-50%,-50%) rotate(45deg)}
+.trap-rune::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .tile.lava{background:radial-gradient(circle at 50% 58%,#5c1d07,#2a0b03 68%,#180602)}
 .tile.lava::after{
   background:radial-gradient(circle at 50% 55%,rgba(255,120,40,.55),rgba(150,40,0,.25) 52%,transparent 76%);
@@ -817,6 +823,7 @@ ul{margin:0;padding:0;list-style:none}
 .lg-heal{background:linear-gradient(135deg,#4dffc4,#0a7a58);box-shadow:0 0 6px rgba(60,230,170,.6)}
 .lg-lava{background:linear-gradient(135deg,#ff9a3c,#7a1c00);box-shadow:0 0 6px rgba(255,120,40,.6)}
 .lg-danger{background:repeating-linear-gradient(45deg,#ff4a4a 0 2px,#3a0a0a 2px 4px)}
+.lg-trap{background:linear-gradient(135deg,#ff5a72,#5c0a18);box-shadow:0 0 6px rgba(255,80,110,.6)}
 
 /* ═════════ MODALS ═════════ */
 #modalRoot{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(2,4,10,.72);backdrop-filter:blur(6px);padding:24px}

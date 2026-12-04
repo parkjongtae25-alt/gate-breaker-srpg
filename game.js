@@ -210,7 +210,7 @@ const GATES = [
     id:'C', rank:'C', name:'빙결된 마포 공사장', sub:'얼어붙은 현장',
     desc:'순식간에 얼어붙은 공사장. 서리 망령이 공기를 갈라 놓는다.',
     art:'assets/enemy_wraith.jpg', rec:10, scale:1.4, gems:520, ether:430,
-    tiles:{ obstacles:[[1,2],[3,3],[2,5]], power:[[1,1],[4,2]], heal:[[0,3]], lava:[[5,3]] },
+    tiles:{ obstacles:[[1,2],[3,3],[2,5]], power:[[1,1],[4,2]], heal:[[0,3]], lava:[[5,3]], traps:[[2,2],[3,4]] },
     enemies:[
       { type:'wraith', r:1, c:6 }, { type:'wraith', r:4, c:6 },
       { type:'ifrit', r:2, c:4 }, { type:'goblin', r:3, c:5 }, { type:'goblin', r:5, c:5 }
@@ -220,7 +220,7 @@ const GATES = [
     id:'B', rank:'B', name:'여의도 기계 요새', sub:'강철의 성채',
     desc:'균열에서 흘러나온 기계 병기들이 스스로 요새를 세웠다.',
     art:'assets/enemy_golem.jpg', rec:15, scale:1.6, gems:680, ether:560,
-    tiles:{ obstacles:[[0,2],[3,2],[5,5],[2,4]], power:[[2,1],[4,3]], heal:[[1,3]], lava:[[5,2],[0,5]] },
+    tiles:{ obstacles:[[0,2],[3,2],[5,5],[2,4]], power:[[2,1],[4,3]], heal:[[1,3]], lava:[[5,2],[0,5]], traps:[[1,4],[4,1]] },
     enemies:[
       { type:'golem', r:2, c:6 }, { type:'golem', r:4, c:6 },
       { type:'wyvern', r:1, c:6 }, { type:'goblin', r:5, c:4 }, { type:'goblin', r:0, c:4 }
@@ -230,7 +230,7 @@ const GATES = [
     id:'A', rank:'A', name:'뇌운 위의 남산 타워', sub:'폭풍의 첨탑',
     desc:'타워 꼭대기에 매달린 뇌운. 와이번이 하늘을 지배한다.',
     art:'assets/enemy_wyvern.jpg', rec:22, scale:1.95, gems:860, ether:720,
-    tiles:{ obstacles:[[1,4],[4,4],[2,1],[5,1]], power:[[3,2],[1,2]], heal:[[5,6]], lava:[[3,5],[0,4]] },
+    tiles:{ obstacles:[[1,4],[4,4],[2,1],[5,1]], power:[[3,2],[1,2]], heal:[[5,6]], lava:[[3,5],[0,4]], traps:[[2,2],[3,3]] },
     enemies:[
       { type:'wyvern', r:1, c:7 }, { type:'wyvern', r:4, c:6 }, { type:'wraith', r:2, c:6 },
       { type:'knight', r:3, c:6 }, { type:'ifrit', r:5, c:5 }
@@ -917,6 +917,7 @@ function openHelp(){
             <li><i class="lg lg-power"></i> <b>공명 타일</b> — 위에서 공격하면 피해 +25%</li>
             <li><i class="lg lg-heal"></i> <b>치유 타일</b> — 턴마다 최대 체력 8% 회복</li>
             <li><i class="lg lg-lava"></i> <b>용암</b> — 턴마다 최대 체력 6% 피해</li>
+            <li><i class="lg lg-trap"></i> <b>함정</b> — 밟으면 최대 체력 10% 피해(1회)</li>
             <li><i class="lg lg-danger"></i> <b>위험 구역</b> — 보스 강타 예고, 다음 턴에 떨어집니다</li>
           </ul>
           <h4 class="help-h">성장</h4>
@@ -1869,6 +1870,7 @@ function buildTiles(gate, wave){
     (gate.tiles.power || []).forEach(([r, c]) => { const t = tileAtRaw(tiles, r, c); if(t && t.type === 'normal') t.type = 'power'; });
     (gate.tiles.heal || []).forEach(([r, c]) => { const t = tileAtRaw(tiles, r, c); if(t && t.type === 'normal') t.type = 'heal'; });
     (gate.tiles.lava || []).forEach(([r, c]) => { const t = tileAtRaw(tiles, r, c); if(t && t.type === 'normal') t.type = 'lava'; });
+    (gate.tiles.traps || []).forEach(([r, c]) => { const t = tileAtRaw(tiles, r, c); if(t && t.type === 'normal') t.type = 'trap'; });
   }
   return tiles;
 }
@@ -1977,6 +1979,7 @@ function buildBoard(){
       if(t.type === 'power') d.appendChild(el('div', 'power-rune'));
       if(t.type === 'heal') d.appendChild(el('div', 'heal-cross'));
       if(t.type === 'lava') d.appendChild(el('div', 'lava-crack'));
+      if(t.type === 'trap') d.appendChild(el('div', 'trap-rune'));
       layer.appendChild(d);
       B.tileEls.push(d);
     }
@@ -2553,6 +2556,39 @@ function onTileClick(r, c){
   moveUnit(u, r, c);
 }
 
+function refreshTileEl(t){
+  if(!B || !B.tileEls) return;
+  const idx = t.r * COLS + t.c;
+  const d = B.tileEls[idx];
+  if(!d) return;
+  d.className = 'tile' + ((t.r + t.c) % 2 ? ' alt' : '');
+  d.innerHTML = '';
+  d.dataset.r = t.r; d.dataset.c = t.c;
+  if(t.type === 'obstacle') d.appendChild(el('div', 'obstacle-body'));
+  if(t.type === 'power') d.appendChild(el('div', 'power-rune'));
+  if(t.type === 'heal') d.appendChild(el('div', 'heal-cross'));
+  if(t.type === 'lava') d.appendChild(el('div', 'lava-crack'));
+  if(t.type === 'trap') d.appendChild(el('div', 'trap-rune'));
+}
+
+async function triggerTile(u){
+  const t = tileAt(u.r, u.c);
+  if(!t || u.dead) return;
+  if(t.type === 'lava'){
+    const dmg = Math.round(u.maxHp * .06);
+    logBattle(`${u.name} — 용암 지대 피해 ${dmg}`, 'warn');
+    await applyDamage(u, dmg, {});
+  } else if(t.type === 'trap'){
+    const dmg = Math.round(u.maxHp * .1);
+    t.type = 'normal';
+    refreshTileEl(t);
+    FX.burst(unitPos(u).x, unitPos(u).y, '#ff5a72', .9);
+    logBattle(`${u.name} — 함정 발동! ${dmg} 피해`, 'warn');
+    Audio2.sfx('crit');
+    await applyDamage(u, dmg, {});
+  }
+}
+
 async function moveUnit(u, r, c){
   B.busy = true;
   const path = pathTo(u, r, c) || [[r, c]];
@@ -2563,13 +2599,7 @@ async function moveUnit(u, r, c){
     await wait(110);
   }
   u.moved = true;
-  // 지형 효과 (용암)
-  const t = tileAt(u.r, u.c);
-  if(t && t.type === 'lava'){
-    const dmg = Math.round(u.maxHp * .06);
-    logBattle(`${u.name} — 용암 지대 피해 ${dmg}`, 'warn');
-    await applyDamage(u, dmg, { noCrit:true, color:'#ff9a4d' });
-  }
+  await triggerTile(u);
   B.busy = false;
   renderAll();
   if(B.auto && !B.over) setTimeout(autoPlayerTurn, 220);
@@ -3205,11 +3235,7 @@ async function walkPath(u, info){
     renderUnits();
     await wait(110);
   }
-  const t = tileAt(u.r, u.c);
-  if(t && t.type === 'lava'){
-    const dmg = Math.round(u.maxHp * .06);
-    await applyDamage(u, dmg, {});
-  }
+  await triggerTile(u);
   B.busy = false;
 }
 
