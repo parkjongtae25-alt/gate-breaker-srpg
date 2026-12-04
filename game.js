@@ -279,7 +279,7 @@ function defaultState(){
       jiyu:   { lv:1, star:0, awaken:0 }
     },
     squad:['taehyun','seoa','dojin','jiyu'],
-    cleared:{}, abyssBest:0,
+    cleared:{}, ranks:{}, abyssBest:0,
     relics:[], relicSeq:1,
     muted:false, createdAt:Date.now(), clears:0
   };
@@ -1032,7 +1032,7 @@ function renderGatesTab(){
               <div class="gc-name">${g.name}</div>
               <div style="font-size:10px;color:var(--dim);letter-spacing:.06em">${g.sub}</div>
             </div>
-            ${done ? '<span class="gc-clear">CLEAR</span>' : ''}
+            ${done ? `<span class="gc-clear">CLEAR${S.ranks[g.id] ? ' <em class="gc-rank">' + S.ranks[g.id] + '</em>' : ''}</span>` : ''}
           </div>
           <div class="gc-desc">${g.desc}</div>
           <div class="gc-foot">
@@ -1099,7 +1099,7 @@ function renderGatesTab(){
       <section>
         <div class="section-head">
           <h2 class="section-title">차원 게이트</h2>
-          <span class="section-note">클리어 ${clearedCount}/${GATES.length} · 심연 최고 WAVE ${S.abyssBest}</span>
+          <span class="section-note">클리어 ${clearedCount}/${GATES.length} · S랭크 ${Object.values(S.ranks || {}).filter(r => r === 'S').length} · 심연 최고 WAVE ${S.abyssBest}</span>
         </div>
         <div class="gate-list">
           ${cards}
@@ -3315,6 +3315,9 @@ function showVictory(){
   S.gems += gems;
   S.ether += ether;
   S.cleared[g.id] = true;
+  const prevRank = S.ranks[g.id];
+  const rankOrder = { B:1, A:2, S:3 };
+  if(!prevRank || rankOrder[rank] > rankOrder[prevRank]) S.ranks[g.id] = rank;
   S.clears = (S.clears || 0) + 1;
 
   const drops = [];

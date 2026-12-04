@@ -256,7 +256,8 @@ ul{margin:0;padding:0;list-style:none}
 .gate-card .gc-reward{display:flex;gap:9px;color:#b9c6e2}
 .gate-card .gc-reward i{width:9px;height:9px;border-radius:2px;display:inline-block;transform:rotate(45deg);margin-right:4px}
 .gc-rec{font-size:10.5px;color:#8f9cbb}
-.gc-clear{color:var(--gold);font-size:10px;letter-spacing:.12em;font-weight:800}
+.gc-clear{color:var(--gold);font-size:10px;letter-spacing:.12em;font-weight:800;display:inline-flex;align-items:center;gap:4px}
+.gc-rank{font-style:normal;font-family:Georgia,serif;font-size:9px;border:1px solid rgba(255,214,130,.6);border-radius:3px;padding:0 3px;color:#ffe6ad}
 .abyss-card{border-color:rgba(195,79,255,.35);background:linear-gradient(135deg,rgba(46,16,64,.9),rgba(16,10,28,.94))}
 .abyss-card::after{background:radial-gradient(circle at 100% 0%,rgba(200,80,255,.28),transparent 60%)}
 
