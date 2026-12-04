@@ -1953,7 +1953,7 @@ function startBattle(gateId){
   if(!isAbyss && gate.objective === 'boss'){
     setTimeout(() => { if(B) logBattle('차원 군주 아비수스 — 차원 붕괴 경고에 주의', 'boss'); }, 1500);
   }
-  bannerToast('아군 턴');
+  setTimeout(() => { if(B) bannerToast('아군 턴'); }, 820);
   B.busy = false;
   updateHud();
   renderActionBar();
