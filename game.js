@@ -3691,7 +3691,7 @@ window.GB = {
   startBattle, doSummon, makeRelic, statsOf, levelUp, awaken, switchTab,
   onUnitClick, onTileClick, reachable, autoPlayerTurn, saveGame, hasSave,
   showVictory: () => showVictory(), previewDamage, calcDamage, RELIC_SPEC,
-  HUNTERS, ENEMIES, GATES,
+  HUNTERS, ENEMIES, GATES, audio: Audio2,
   telegraph: (u) => setBossTelegraph(u), strike: (u) => bossTelegraphStrike(u), onDefeat: () => onDefeat(), onVictory: () => onVictory(),
   render: () => renderAll(), equipRelic: (h, uidStr) => { const r = relicById(uidStr); if (r) { const cur = S.relics.find(x => x.equippedBy === h && x.slot === r.slot); if (cur) cur.equippedBy = null; r.equippedBy = h; saveGame(); } }
 };
