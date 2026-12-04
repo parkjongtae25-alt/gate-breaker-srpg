@@ -1232,8 +1232,8 @@ function openGateDetail(g){
         <div class="gd-row"><span>권장 전투력</span><b>${fmt(need)}</b></div>
         <div class="gd-row"><span>내 전투력</span><b style="color:${ratio >= .9 ? '#8dffce' : '#ffb28a'}">${fmt(power)}</b></div>
         <div class="power-check ${ratio >= .9 ? 'ok' : 'low'}" style="margin-top:6px">
-          <span>${ratio >= 1.15 ? '여유 있음' : ratio >= .9 ? '적정' : '위험 — 성장 권장'}</span>
-          <span>${Math.round(ratio * 100)}%</span>
+          <span>${ratio >= 1.5 ? '충분히 여유' : ratio >= .9 ? '적정' : '위험 — 성장 권장'}</span>
+          <span>${ratio >= 1.5 ? '×' + ratio.toFixed(1) : Math.round(ratio * 100) + '%'}</span>
         </div>
         <div style="font-size:11px;color:var(--dim);margin-top:6px;line-height:1.7">
           보상 · 차원석 <b style="color:#8fe6ff">${g.gems}</b> / 에테르 <b style="color:#c0a4ff">${fmt(g.ether)}</b>
