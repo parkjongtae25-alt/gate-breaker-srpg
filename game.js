@@ -904,7 +904,7 @@ function openHelp(){
             <li><b>빈 타일 클릭</b> — 이동 (이동 후에도 공격 가능).</li>
             <li><b>적 클릭</b> — 기본 공격. <b>필살기</b> 버튼을 누르면 대상 지정 모드로 들어갑니다.</li>
             <li><b>마우스 오버</b> — 적 위에서 예상 피해·상성·반격·처치 여부를 미리 확인.</li>
-            <li><b>ESC</b> 대상 지정 취소 · <b>SPACE</b> 턴 종료</li>
+            <li><b>숫자 1/2</b> 기본 공격·필살기 · <b>TAB</b> 다음 유닛 · <b>ESC</b> 취소 · <b>SPACE</b> 대기/턴 종료</li>
             <li><b>AUTO</b> 자동 전투, <b>1×/2×/3×</b> 배속.</li>
           </ul>
           <h4 class="help-h">속성 상성</h4>
@@ -3505,12 +3505,33 @@ function bindBattleUI(){
     });
   };
   document.onkeydown = (e) => {
-    if(e.key === 'Escape' && B){
+    if(!B) return;
+    if(e.key === 'Escape'){
       if(B.aim){ B.aim = null; renderRanges(); renderActionBar(); }
       else if(B.sel){ B.sel = null; renderAll(); }
+      return;
     }
-    if((e.key === ' ' || e.key === 'Enter') && B && B.phase === 'ally' && !B.sel && !B.busy && !B.over){
-      e.preventDefault(); endPlayerTurn();
+    if(B.busy || B.over || B.phase !== 'ally') return;
+    if(e.key === '1' && B.sel){ e.preventDefault(); setAim(0); return; }
+    if(e.key === '2' && B.sel){ e.preventDefault(); setAim(1); return; }
+    if(e.key === 'Tab'){
+      e.preventDefault();
+      const list = aliveAllies().filter(a => !a.acted);
+      if(!list.length) return;
+      const idx = list.findIndex(a => a.uid === B.sel);
+      const nx = list[(idx + 1) % list.length];
+      B.sel = nx.uid; B.aim = null; hideTooltip(); renderAll();
+      return;
+    }
+    if(e.key === ' '){
+      e.preventDefault();
+      if(B.aim) return;
+      if(B.sel){
+        const u = unitByUid(B.sel);
+        if(u && !u.acted){ u.acted = true; B.sel = null; Audio2.sfx('click'); renderAll(); maybeAutoNext(false); }
+      } else {
+        endPlayerTurn();
+      }
     }
   };
 }
