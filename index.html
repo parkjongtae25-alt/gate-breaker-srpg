@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게이트 브레이커 : 헌터 프로토콜</title>
+<meta name="description" content="차원 균열을 뚫는 현대 이능력 헌터 수집형 SRPG">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f1c'/%3E%3Cpath d='M16 5l3.6 7.2 8 1.2-5.8 5.6 1.4 7.9L16 23.2 8.8 26.9l1.4-7.9L4.4 13.4l8-1.2L16 5z' fill='%23f2c979'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<canvas id="ambient" aria-hidden="true"></canvas>
+
+<!-- ═══════════ TITLE ═══════════ -->
+<section id="screen-title" class="screen is-active">
+  <div class="title-bg"></div>
+  <div class="title-scan"></div>
+  <div class="title-inner">
+    <div class="title-kicker">DIMENSION RIFT TACTICS</div>
+    <h1 class="title-main">게이트 <span>브레이커</span></h1>
+    <div class="title-sub">HUNTER&nbsp;PROTOCOL</div>
+    <div class="title-rule"></div>
+    <p class="title-desc">균열이 열린 지 12년. 도시의 상공에 매달린 차원 게이트를<br>뚫는 것은 오직 헌터뿐이다.</p>
+    <div class="title-menu">
+      <button id="btnContinue" class="btn btn-primary btn-lg">이어하기</button>
+      <button id="btnNewGame" class="btn btn-ghost btn-lg">새로 시작</button>
+    </div>
+    <div class="title-foot">
+      <span id="titleSaveInfo">저장 데이터 없음</span>
+      <span class="dot">·</span>
+      <button id="btnSoundTitle" class="linklike">사운드 켜짐</button>
+      <span class="dot">·</span>
+      <span>v1.0</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ LOBBY ═══════════ -->
+<section id="screen-lobby" class="screen">
+  <header class="hud">
+    <div class="hud-brand">
+      <div class="brand-mark">GB</div>
+      <div class="brand-text">
+        <strong>게이트 브레이커</strong>
+        <span>헌터 프로토콜</span>
+      </div>
+    </div>
+    <div class="hud-res">
+      <div class="res" title="차원석 — 헌터 소환에 사용">
+        <i class="res-ico res-gem"></i><b id="resGem">0</b><span>차원석</span>
+      </div>
+      <div class="res" title="에테르 — 레벨업·각성에 사용">
+        <i class="res-ico res-ether"></i><b id="resEther">0</b><span>에테르</span>
+      </div>
+      <div class="res" title="보유 유물">
+        <i class="res-ico res-relic"></i><b id="resRelic">0</b><span>유물</span>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button id="btnHelp" class="icon-btn" title="도움말">도움말</button>
+      <button id="btnSound" class="icon-btn" title="사운드">SND</button>
+      <button id="btnHome" class="icon-btn" title="타이틀">EXIT</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab is-active" data-tab="gates">차원 게이트</button>
+    <button class="tab" data-tab="summon">소환</button>
+    <button class="tab" data-tab="roster">헌터</button>
+    <button class="tab" data-tab="relics">유물</button>
+  </nav>
+
+  <main class="lobby-body" id="lobbyBody"></main>
+</section>
+
+<!-- ═══════════ BATTLE ═══════════ -->
+<section id="screen-battle" class="screen">
+  <header class="battle-hud">
+    <div class="bh-left">
+      <span id="bhRank" class="rank-badge rank-E">E</span>
+      <div class="bh-name">
+        <strong id="bhGate">게이트</strong>
+        <span id="bhObjective">목표</span>
+      </div>
+    </div>
+    <div class="bh-mid">
+      <div class="turn-chip"><small>TURN</small><b id="bhTurn">1</b></div>
+      <div class="bh-counts" id="bhCounts"></div>
+    </div>
+    <div class="bh-right">
+      <button id="btnAuto" class="hud-btn">AUTO</button>
+      <button id="btnSpeed" class="hud-btn">1×</button>
+      <button id="btnMute" class="hud-btn">SND</button>
+      <button id="btnHelpBattle" class="hud-btn">?</button>
+      <button id="btnRetreat" class="hud-btn hud-btn-danger">후퇴</button>
+    </div>
+  </header>
+
+  <div class="battle-stage" id="battleStage">
+    <div class="board-shell" id="boardShell">
+      <div class="board" id="board">
+        <div class="tile-layer" id="tileLayer"></div>
+        <div class="range-layer" id="rangeLayer"></div>
+        <div class="unit-layer" id="unitLayer"></div>
+        <canvas id="fxCanvas"></canvas>
+        <div class="popup-layer" id="popupLayer"></div>
+      </div>
+      <div class="board-legend">
+        <span><i class="lg lg-power"></i>공명 타일 <b>공격 +25%</b></span>
+        <span><i class="lg lg-heal"></i>치유 타일 <b>턴당 8% 회복</b></span>
+        <span><i class="lg lg-lava"></i>용암 <b>턴당 피해</b></span>
+        <span><i class="lg lg-danger"></i>위험 구역 <b>보스 예고</b></span>
+      </div>
+    </div>
+
+    <aside class="side-panel">
+      <div id="sidePanel" class="side-body"></div>
+      <div class="log-panel">
+        <div class="log-title">전투 기록</div>
+        <div id="battleLog" class="log-list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="action-bar" id="actionBar"></div>
+  <div id="tooltip" class="tooltip"></div>
+</section>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="game.js"></script>
+</body>
+</html>
